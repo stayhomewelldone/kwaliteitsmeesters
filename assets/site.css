@@ -126,7 +126,7 @@ hr{border:0;border-top:1px solid var(--hair);margin:0}
 .burger[aria-expanded="true"] span::before{top:0;transform:rotate(45deg)}
 .burger[aria-expanded="true"] span::after{top:0;transform:rotate(-45deg)}
 
-@media (min-width:1101px) and (max-width:1380px){.nav a{font-size:.9rem;padding:9px 7px}.nav .portal{padding:8px 10px}.nav .cta{padding:9px 12px}.brand .wm{font-size:1.15rem}}
+@media (min-width:1101px) and (max-width:1500px){.head-row{gap:12px}.brand .wm{font-size:1.08rem}.nav{gap:0}.nav a{font-size:.82rem;padding:9px 6px}.nav .sep{margin:0 4px}.nav .portal{padding:8px 9px}.nav .cta{padding:9px 11px;margin-left:4px}}
 
 /* ---------- pagina's (tabs) ---------- */
 .page{display:none}

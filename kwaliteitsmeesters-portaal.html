@@ -55,6 +55,8 @@ button{font-family:var(--sans)}
 .btn.amber:hover{background:var(--navy-d)}
 .btn.line{background:transparent;border:1px solid var(--ash);color:var(--graphite);width:100%;margin-top:12px}
 .btn.line:hover{border-color:var(--offblack);color:var(--offblack)}
+.login-card a.btn.line{text-decoration:none;color:var(--navy);border-color:var(--ash);background:var(--parchment)}
+.login-card a.btn.line:hover{border-color:var(--navy);background:var(--white);color:var(--navy)}
 .login-note{font-size:.72rem;color:var(--smoke);margin-top:22px;line-height:1.6}
 
 /* ---------- app shell ---------- */
@@ -317,7 +319,8 @@ body.resp .topbar .org-chip{margin-left:auto}
     <label for="l-code">Wachtwoord</label>
     <input id="l-code" type="password" placeholder="Voer uw wachtwoord in" autocomplete="current-password">
     <button class="btn amber" onclick="doLogin()">Inloggen als beheerder →</button>
-    <div class="login-note">Alleen de beheerder van uw organisatie logt hier in. Medewerkers hoeven níét in te loggen: zij ontvangen per e-mail een persoonlijke deelnamelink en vullen de vragenlijst in op telefoon of computer. Antwoorden worden centraal en anoniem opgeslagen, na elk antwoord automatisch. Conceptversie — in de definitieve omgeving met beveiligde verbinding en tweestapsverificatie.</div>
+    <a class="btn line" href="deelnemen.html">Deelnemer? Vragenlijst invullen →</a>
+    <div class="login-note">Alleen de beheerder van uw organisatie logt hier in. Medewerkers hoeven níét in te loggen: zij ontvangen een toegangscode van de beheerder en vullen de vragenlijst in via de knop hierboven. Conceptversie — in de definitieve omgeving met beveiligde verbinding en tweestapsverificatie.</div>
   </div>
 </div>
 
@@ -427,6 +430,17 @@ body.resp .topbar .org-chip{margin-left:auto}
 
     <p id="pilot-code"
        style="margin-top:10px; font-size:1.1rem; font-weight:bold; overflow-wrap:anywhere;">
+    </p>
+
+    <p class="psub" style="margin-top:16px">
+        Deel de deelnamelink met de collega:
+        <a href="deelnemen.html"
+           target="_blank"
+           rel="noopener"
+           style="color:var(--navy);font-weight:600;text-decoration:underline">
+            Vragenlijst invullen
+        </a>.
+        Daar voert de collega de toegangscode in.
     </p>
 
 </div>
