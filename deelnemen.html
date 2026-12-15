@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vragenlijst invullen | KwaliteitsMeesters</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --navy: #122A4C;
+            --amber: #E8A33B;
+            --ink: #1c2430;
+            --muted: #5a6575;
+            --line: #d8dfe8;
+            --bg: #f4f7fa;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px 48px;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.5;
+        }
+
+        main {
+            max-width: 760px;
+            margin: 0 auto;
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 1.4rem;
+            color: var(--navy);
+        }
+
+        h2 {
+            margin: 0 0 12px;
+            font-size: 1.15rem;
+            color: var(--navy);
+        }
+
+        p {
+            margin: 0 0 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            text-transform: uppercase;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: var(--navy);
+            color: var(--white);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: transparent;
+            color: var(--navy);
+            border-color: var(--line);
+        }
+
+        #code-form button {
+            margin-top: 14px;
+        }
+
+        #status {
+            min-height: 1.5em;
+            margin-top: 14px;
+            color: var(--muted);
+        }
+
+        #questionnaire {
+            display: none;
+        }
+
+        .questionnaire-header {
+            margin-bottom: 18px;
+        }
+
+        .progress-wrap {
+            margin-bottom: 18px;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: #e8edf3;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0;
+            height: 100%;
+            background: var(--amber);
+            transition: width .2s ease;
+        }
+
+        .progress-text {
+            margin: 6px 0 0;
+            font-size: .9rem;
+            color: var(--muted);
+        }
+
+        .question-card {
+            min-width: 0;
+            margin: 0 0 16px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+        .question-meta {
+            margin: 0 0 4px;
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        .question-text {
+            margin: 0 0 12px;
+            font-weight: 600;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 0 0 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .option:hover,
+        .option:focus-within {
+            border-color: var(--navy);
+            background: #f8fafc;
+        }
+
+        .option input {
+            margin-top: 3px;
+            flex: 0 0 auto;
+            accent-color: var(--navy);
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        #q-pageinfo {
+            font-size: .9rem;
+            color: var(--muted);
+        }
+
+        #q-warn {
+            min-height: 1.5em;
+            margin: 14px 0 0;
+            color: #9b2c2c;
+            font-weight: 600;
+        }
+
+        .notice {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--amber);
+            border-radius: 8px;
+            background: #fffaf1;
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 12px 8px 32px;
+            }
+
+            main {
+                padding: 16px;
+            }
+
+            .navigation {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .navigation button {
+                width: 100%;
+            }
+
+            #q-pageinfo {
+                order: -1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+        <h1>KwaliteitsMeesters</h1>
+
+        <h2>Vragenlijst invullen</h2>
+
+        <p>
+            Voer de toegangscode in die je van je hoofdgebruiker
+            hebt ontvangen.
+        </p>
+
+        <form id="code-form">
+
+            <label for="access-code">
+                Toegangscode
+            </label>
+
+            <input
+                type="text"
+                id="access-code"
+                placeholder="KM-XXXXXX-XXXXXX-XXXXXX-XXXXXX"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                required
+            >
+
+            <button type="submit" id="code-submit">
+                Start vragenlijst
+            </button>
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <section id="questionnaire" aria-labelledby="questionnaire-title">
+
+            <div class="questionnaire-header">
+                <h2 id="questionnaire-title"></h2>
+                <p>
+                    Beantwoord alle 40 vragen. Je kunt heen en weer
+                    bladeren; je keuzes blijven bewaard.
+                </p>
+            </div>
+
+            <div class="progress-wrap">
+                <div
+                    class="progress-track"
+                    role="progressbar"
+                    aria-label="Voortgang vragenlijst"
+                    aria-valuemin="0"
+                    aria-valuemax="40"
+                    aria-valuenow="0"
+                    id="progress-bar"
+                >
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-text" id="progress-text">
+                    0 van 40 beantwoord
+                </p>
+            </div>
+
+            <form id="questionnaire-form" novalidate>
+                <div id="question-list"></div>
+
+                <p id="q-warn" role="alert" aria-live="assertive"></p>
+
+                <div class="navigation">
+                    <button
+                        type="button"
+                        class="secondary"
+                        id="q-prev"
+                    >
+                        ← Vorige
+                    </button>
+
+                    <span id="q-pageinfo"></span>
+
+                    <button type="button" id="q-next">
+                        Volgende →
+                    </button>
+
+                    <button type="submit" id="q-check" hidden>
+                        Controleren
+                    </button>
+                </div>
+            </form>
+
+            <div id="q-done" hidden>
+                <div class="notice">
+                    <h2>Alle 40 vragen zijn beantwoord</h2>
+                    <p>
+                        Je antwoorden staan klaar in deze pagina.
+                        Het verzenden en veilig opslaan wordt in de
+                        volgende ontwikkelstap aangesloten; er is nog
+                        niets naar de server verstuurd.
+                    </p>
+                </div>
+
+                <div class="navigation">
+                    <button
+                        type="button"
+                        class="secondary"
+                        id="q-back"
+                    >
+                        ← Antwoorden bekijken
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script src="assets/vragenlijsten.js"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 1. Supabase configureren
+
+            const supabaseUrl = 'https://yqzrcljmewdefunpzvxt.supabase.co';
+            const supabaseKey = 'sb_publishable_s7BtOtn-M0dXUQsCKpZ9Ww_6l-ndJhK';
+
+            const sbClient = window.supabase.createClient(
+                supabaseUrl,
+                supabaseKey
+            );
+
+            // 2. Vragenlijstgegevens (alleen weergave, zonder scores)
+
+            const QUESTIONNAIRE_DATA = window.KM_VRAGENLIJSTEN;
+            const PAGE_SIZE = 5;
+            const TOTAL_QUESTIONS = 40;
+
+            // 3. Elementen en tijdelijke antwoordstatus
+
+            const codeForm = document.getElementById('code-form');
+            const codeInput = document.getElementById('access-code');
+            const codeSubmit = document.getElementById('code-submit');
+            const status = document.getElementById('status');
+
+            const questionnaire = document.getElementById('questionnaire');
+            const questionnaireTitle = document.getElementById('questionnaire-title');
+            const questionForm = document.getElementById('questionnaire-form');
+            const questionList = document.getElementById('question-list');
+            const qWarn = document.getElementById('q-warn');
+            const qPrev = document.getElementById('q-prev');
+            const qNext = document.getElementById('q-next');
+            const qCheck = document.getElementById('q-check');
+            const qPageInfo = document.getElementById('q-pageinfo');
+            const progressFill = document.getElementById('progress-fill');
+            const progressText = document.getElementById('progress-text');
+            const progressBar = document.getElementById('progress-bar');
+            const qDone = document.getElementById('q-done');
+            const qBack = document.getElementById('q-back');
+
+            let activeQuestions = [];
+            let answers = [];
+            let currentPage = 0;
+
+            // 4. Hulp functies
+
+            function getQuestionnaire(type) {
+                if (!QUESTIONNAIRE_DATA ||
+                    QUESTIONNAIRE_DATA.meting !== 'A' ||
+                    !QUESTIONNAIRE_DATA.vragenlijsten ||
+                    !Array.isArray(QUESTIONNAIRE_DATA.vragenlijsten[type])) {
+                    return null;
+                }
+
+                const questions = QUESTIONNAIRE_DATA.vragenlijsten[type];
+
+                if (questions.length !== TOTAL_QUESTIONS) {
+                    return null;
+                }
+
+                return questions;
+            }
+
+            function totalPages() {
+                return Math.ceil(activeQuestions.length / PAGE_SIZE);
+            }
+
+            function updateProgress() {
+                const answered = answers.filter(function (answer) {
+                    return answer !== null;
+                }).length;
+                const percentage = (answered / TOTAL_QUESTIONS) * 100;
+
+                progressFill.style.width = percentage + '%';
+                progressText.textContent = answered + ' van ' +
+                    TOTAL_QUESTIONS + ' beantwoord';
+                progressBar.setAttribute('aria-valuenow', String(answered));
+            }
+
+            function renderQuestion(question, index) {
+                const card = document.createElement('fieldset');
+                card.className = 'question-card';
+                card.id = 'question-' + index;
+
+                const legend = document.createElement('legend');
+                legend.className = 'question-meta';
+
+                const themeNumber = question.thema;
+                const themeName = QUESTIONNAIRE_DATA.themes &&
+                    QUESTIONNAIRE_DATA.themes[themeNumber - 1];
+                const themeLabel = themeName
+                    ? 'Thema ' + themeNumber + ' — ' + themeName +
+                        ' · ' + question.onderwerp
+                    : 'Vraag ' + (index + 1);
+
+                legend.textContent = 'Vraag ' + (index + 1) + ' van ' +
+                    TOTAL_QUESTIONS + ' · ' + themeLabel;
+                card.appendChild(legend);
+
+                const text = document.createElement('p');
+                text.className = 'question-text';
+                text.textContent = question.vraag;
+                card.appendChild(text);
+
+                const options = question.opties.concat([
+                    'Weet niet / niet van toepassing'
+                ]);
+
+                options.forEach(function (optionText, optionIndex) {
+                    const optionLabel = document.createElement('label');
+                    optionLabel.className = 'option';
+
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'question-' + index;
+                    input.value = String(optionIndex);
+                    input.checked = answers[index] === optionIndex;
+
+                    const span = document.createElement('span');
+                    span.textContent = optionText;
+
+                    optionLabel.appendChild(input);
+                    optionLabel.appendChild(span);
+                    card.appendChild(optionLabel);
+                });
+
+                return card;
+            }
+
+            function renderPage() {
+                questionList.textContent = '';
+                qWarn.textContent = '';
+
+                const start = currentPage * PAGE_SIZE;
+                const end = Math.min(
+                    start + PAGE_SIZE,
+                    activeQuestions.length
+                );
+
+                for (let i = start; i < end; i++) {
+                    questionList.appendChild(
+                        renderQuestion(activeQuestions[i], i)
+                    );
+                }
+
+                const pages = totalPages();
+
+                qPageInfo.textContent = 'Scherm ' + (currentPage + 1) +
+                    ' van ' + pages;
+                qPrev.disabled = currentPage === 0;
+                qNext.hidden = currentPage === pages - 1;
+                qCheck.hidden = currentPage !== pages - 1;
+
+                updateProgress();
+            }
+
+            function goToPage(page, scrollToFirstMissing) {
+                const pages = totalPages();
+                currentPage = Math.max(0, Math.min(pages - 1, page));
+                renderPage();
+
+                if (!scrollToFirstMissing) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }
+
+            function showValidationWarning(message) {
+                qWarn.textContent = message;
+            }
+
+            // 5. Antwoorden bijhouden en pagina's wisselen
+
+            questionList.addEventListener('change', function (event) {
+                const target = event.target;
+
+                if (!target || target.type !== 'radio') {
+                    return;
+                }
+
+                const match = /^question-(\d+)$/.exec(target.name);
+
+                if (!match) {
+                    return;
+                }
+
+                const index = Number(match[1]);
+
+                if (!Number.isInteger(index) || index < 0 ||
+                    index >= activeQuestions.length) {
+                    return;
+                }
+
+                answers[index] = Number(target.value);
+                showValidationWarning('');
+                updateProgress();
+            });
+
+            qPrev.addEventListener('click', function () {
+                goToPage(currentPage - 1);
+            });
+
+            qNext.addEventListener('click', function () {
+                goToPage(currentPage + 1);
+            });
+
+            questionForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                const missing = [];
+
+                answers.forEach(function (answer, index) {
+                    if (answer === null) {
+                        missing.push(index);
+                    }
+                });
+
+                if (missing.length > 0) {
+                    goToPage(Math.floor(missing[0] / PAGE_SIZE), true);
+
+                    showValidationWarning(
+                        'Nog ' + missing.length +
+                        ' vraag(en) onbeantwoord (onder meer vraag ' +
+                        missing.slice(0, 3).map(function (i) {
+                            return i + 1;
+                        }).join(', ') +
+                        '). Kies desnoods "Weet niet / niet van toepassing".'
+                    );
+
+                    const firstMissing = document.getElementById(
+                        'question-' + missing[0]
+                    );
+
+                    if (firstMissing) {
+                        firstMissing.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                    }
+
+                    return;
+                }
+
+                showValidationWarning('');
+                questionForm.hidden = true;
+                qDone.hidden = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            qBack.addEventListener('click', function () {
+                qDone.hidden = true;
+                questionForm.hidden = false;
+            });
+
+            // 6. Toegangscode controleren en vragenlijst starten
+
+            codeForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+
+                codeSubmit.disabled = true;
+                status.textContent = 'Toegangscode controleren...';
+                questionnaire.style.display = 'none';
+                qWarn.textContent = '';
+
+                const code = codeInput.value.trim().toUpperCase();
+
+                try {
+                    const result = await sbClient.functions.invoke(
+                        'validate-access-code',
+                        {
+                            body: {
+                                code: code
+                            }
+                        }
+                    );
+
+                    const data = result.data;
+                    const error = result.error;
+
+                    if (error) {
+                        status.textContent =
+                            'Er is een technische fout opgetreden.';
+                        return;
+                    }
+
+                    if (!data || data.valid !== true) {
+                        status.textContent =
+                            'Ongeldige, gebruikte of verlopen toegangscode.';
+                        return;
+                    }
+
+                    const type = data.questionnaire_type;
+
+                    if (type !== 'uitvoerend' && type !== 'management') {
+                        status.textContent = 'Onbekend type vragenlijst.';
+                        return;
+                    }
+
+                    const questions = getQuestionnaire(type);
+
+                    if (!questions) {
+                        status.textContent =
+                            'De vragenlijst kon niet worden geladen.';
+                        return;
+                    }
+
+                    activeQuestions = questions;
+                    answers = Array(TOTAL_QUESTIONS).fill(null);
+                    currentPage = 0;
+
+                    status.textContent = 'Toegang verleend.';
+                    codeInput.value = '';
+
+                    questionnaireTitle.textContent =
+                        type === 'management'
+                            ? 'Vragenlijst management'
+                            : 'Vragenlijst uitvoerende medewerkers';
+
+                    questionForm.hidden = false;
+                    qDone.hidden = true;
+
+                    codeForm.style.display = 'none';
+                    questionnaire.style.display = 'block';
+
+                    renderPage();
+                    window.scrollTo({ top: 0 });
+
+                } catch (err) {
+                    status.textContent =
+                        'Verbinding met de backend mislukt.';
+                } finally {
+                    codeSubmit.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
